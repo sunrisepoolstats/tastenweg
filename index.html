@@ -65,13 +65,13 @@ html.fs .grip{display:grid}
 html.fs .grip[hidden]{display:none}
 .icon-btn{width:44px;padding:0;display:inline-grid;place-items:center}
 .icon-btn[aria-pressed="true"]{border-color:var(--brass);color:var(--brass)}
-@media (max-width:420px){.tabs{gap:4px}.tabs button{padding:0 2px;font-size:.8125rem}.navrow{gap:6px}.full-btn span{display:none}}
+@media (max-width:420px){.img-btn span{display:none}.tabs{gap:4px}.tabs button{padding:0 2px;font-size:.8125rem}.navrow{gap:6px}.full-btn span{display:none}}
 .piece-bar{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;min-width:0}
 .piece-bar b{font:700 1.15rem/1.2 var(--display);overflow-wrap:anywhere}
 .piece-bar small{color:var(--muted);font-size:.8125rem}
 .grp{display:flex;flex-wrap:wrap;gap:8px}
 .tools{column-gap:24px}
-.panel.view{top:var(--navh,64px);z-index:25;padding-top:16px}
+.panel.view{display:block;top:var(--navh,64px);z-index:25;padding-top:16px}
 html.fs .panel.view{padding-top:calc(12px + env(safe-area-inset-top,0px))}
 html.fs body .topbar{z-index:35}
 .cont{display:grid;text-align:left;min-height:60px;padding:8px 16px;border-color:var(--brass);line-height:1.25;min-width:0;max-width:100%}
@@ -100,7 +100,7 @@ button.primary{background:var(--brass);color:var(--on-brass);border-color:var(--
 .panel{position:fixed;inset:0;z-index:30;overflow-y:auto;background:var(--paper);
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
   padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
-.panel-in{max-width:640px;margin:0 auto;display:grid;gap:18px}
+.panel-in{max-width:640px;margin:0 auto;display:grid;gap:18px;align-content:start;grid-template-columns:minmax(0,1fr)}
 .panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .panel h2{font:700 1.5rem/1.1 var(--display);margin:0}
 .panel .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
@@ -187,7 +187,15 @@ html[data-view="keys"] .kb{height:clamp(170px,46vh,340px)}
 .lib-search{font:700 1.25rem/1.3 var(--display);min-height:1.6em;margin:0}
 .lib-lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .lib-list{display:grid;gap:6px;align-content:start;min-width:0}
-.item{background:var(--sheet);border:1px solid var(--line);border-radius:6px;min-width:0}
+.item{position:relative;background:var(--sheet);border:1px solid var(--line);border-radius:6px;min-width:0}
+.item.has-star .open{padding-right:52px}
+.star{position:absolute;top:4px;right:4px;width:44px;height:44px;min-height:44px;padding:0;border:0;background:none;font-size:1.35rem;line-height:1;color:var(--muted)}
+.star[aria-pressed="true"],.view .star[aria-pressed="true"]{color:var(--brass);box-shadow:none;border:0}
+.fav-sec{display:grid;gap:6px;min-width:0}
+.recent-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.recent-row .cont{max-width:none;width:100%}
+.recent-row .cont b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:620px){.recent-row{grid-template-columns:repeat(2,minmax(0,1fr))}.recent-row .cont:nth-child(3){display:none}}
 .item.sel{border-color:var(--brass);box-shadow:0 0 0 1px var(--brass)}
 .item .open{display:grid;width:100%;min-height:52px;padding:6px 12px;border:0;background:none;text-align:left;line-height:1.25}
 .item .open b{font-weight:700}
@@ -205,7 +213,17 @@ button.recording{background:var(--bad);border-color:var(--bad);color:var(--sheet
 .chat-log{display:grid;gap:12px}
 .turn p{margin:0;max-width:65ch}
 .turn.me p{color:var(--ink);font-weight:700}
-.turn.ai>p{color:var(--ink)}
+.turn.ai>p{color:var(--ink);white-space:pre-line}
+.img-btn{gap:6px;flex:none;font-weight:700;position:relative}
+.img-btn svg{display:block}
+.img-prev{display:flex;align-items:center;gap:10px}
+.img-prev img{max-height:96px;max-width:60%;border-radius:6px;border:1px solid var(--line);background:#fff}
+.img-prev button{min-height:36px}
+.turn-img{display:block;margin-top:6px;max-width:min(260px,100%);max-height:220px;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:zoom-in;padding:0}
+.turn-img img{display:block;max-width:100%;max-height:218px;border-radius:5px}
+.lightbox{position:fixed;inset:0;z-index:60;background:rgba(6,8,13,.92);display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));cursor:zoom-out}
+.lightbox img{max-width:100%;max-height:100%;background:#fff;border-radius:4px}
+.lightbox button{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));background:#f3ead6;color:#16233a;border:0;font-weight:700}
 .turn.err p{color:var(--bad)}
 .prop{background:var(--sheet);border:1px solid var(--line);border-radius:6px;margin-top:8px;padding-top:8px}
 .prop>b,.prop>p{display:block;padding:0 12px}
@@ -387,7 +405,7 @@ html.fs .stats dd{font-size:1.125rem}
     </section>
     <section>
       <h3>Sicherung</h3>
-      <p>Die Sicherung enthält Aufnahmen, Gespräche, Tastenfolgen und Einstellungen. Der API-Schlüssel gehört nicht dazu. Beim Laden kommen die Aufnahmen zu den vorhandenen dazu, die Einstellungen werden ersetzt.</p>
+      <p>Die Sicherung enthält Aufnahmen, Gespräche samt angehängten Bildern, Tastenfolgen und Einstellungen. Der API-Schlüssel gehört nicht dazu. Beim Laden kommen die Aufnahmen zu den vorhandenen dazu, die Einstellungen werden ersetzt.</p>
       <div class="key-row">
         <button id="btnBackup" type="button">Sicherung speichern</button>
         <label class="file-btn" for="optRestore">Sicherung laden<input id="optRestore" type="file" accept=".json,application/json"></label>
@@ -402,9 +420,7 @@ html.fs .stats dd{font-size:1.125rem}
     <h2 id="homeTitle">Tastenweg</h2>
     <div class="home-hero">
       <div class="stage" id="homeArt"><div class="stage-cap"><p class="home-status" id="homeStatus"></p><span class="cap-r"><small id="stageHint">Ziehen zum Drehen</small><button id="btnShow" type="button">Show</button></span></div></div>
-      <div class="home-row">
-        <button class="cont" id="btnHomeLast" type="button"><small>Weiterüben</small><b id="homeLast"></b><span class="lib-empty" id="homeLastSub"></span></button>
-      </div>
+      <div class="recent-row" id="homeLastRow"></div>
     </div>
     <section class="box">
       <h3>Neues Projekt mit Claude</h3>
@@ -422,7 +438,7 @@ html.fs .stats dd{font-size:1.125rem}
     <div class="home-cols">
       <section class="box"><h3>Letzte Projekte</h3><div class="home-list" id="homeProjects"></div><button class="more" id="btnAllProj" type="button">Alle Projekte ›</button></section>
       <section class="box"><h3>Eigene Stücke</h3><div class="home-list" id="homeRecent"></div><button class="more" id="btnAllOwn" type="button">Alle eigenen Stücke ›</button></section>
-      <section class="box"><h3>Bibliothek</h3><p class="lib-empty">Zuletzt geöffnet</p><div class="home-list" id="homeOpened"></div><button class="more" id="btnAllLib" type="button">Zur Bibliothek ›</button></section>
+      <section class="box"><h3>Favoriten</h3><div class="home-list" id="homeOpened"></div><button class="more" id="btnAllLib" type="button">Zur Bibliothek ›</button></section>
     </div>
   </div>
 </div>
@@ -435,6 +451,7 @@ html.fs .stats dd{font-size:1.125rem}
       <textarea id="projInput" rows="2" aria-label="Neues Projekt" placeholder="Neues Projekt: Was möchtest du machen?"></textarea>
       <button class="primary" id="btnProjStart" type="submit">Starten</button>
     </form>
+    <section class="fav-sec" id="projFavSec"><h3 id="projFavHead">Favoriten</h3><div class="home-list" id="projFav"></div></section>
     <section class="home-list"><h3 id="projHead">Alle Projekte</h3><div class="home-list" id="projList"></div></section>
   </div>
 </div>
@@ -450,12 +467,17 @@ html.fs .stats dd{font-size:1.125rem}
       <button class="quick" id="quick2" type="button">Schreib eine Übung für die linke Hand</button>
       <button class="quick" id="quick3" type="button">Mach den letzten Vorschlag einfacher</button>
     </div>
+    <div class="img-prev" id="imgPrev" hidden><img id="imgPrevImg" alt="Angehängtes Bild"><span class="lib-empty" id="imgPrevTxt">Bild wird mitgeschickt</span><button id="imgDel" type="button">Entfernen</button></div>
+    <p class="msg err" id="imgErr" role="status" hidden></p>
     <form class="chat-form" id="chatForm">
-      <textarea id="chatInput" rows="2" aria-label="Deine Frage an Claude" placeholder="Deine Frage an Claude"></textarea>
+      <label class="file-btn img-btn" for="chatImg" title="Bild anhängen"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 7h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Bild</span><input id="chatImg" type="file" accept="image/*" aria-label="Bild anhängen"></label>
+      <textarea id="chatInput" rows="2" aria-label="Deine Frage an Claude" placeholder="Deine Frage an Claude, zum Beispiel zu einem Notenblatt"></textarea>
       <button class="primary" id="btnAsk" type="submit">Senden</button>
     </form>
   </div>
 </div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Bild gross" hidden><img id="lightboxImg" alt="Angehängtes Bild"><button id="lightboxClose" type="button">Schliessen</button></div>
 
 <div class="panel wide view" id="lib" aria-labelledby="libTitle" hidden>
   <div class="panel-in">
@@ -463,6 +485,7 @@ html.fs .stats dd{font-size:1.125rem}
     <div class="merge-bar" id="mergeBar" hidden><span id="mergeText"></span><button id="btnMergeCancel" type="button">Abbrechen</button></div>
     <p class="lib-search" id="libSearch" aria-live="polite"></p>
     <div class="lib-cmds" id="libCmds"></div>
+    <section class="fav-sec" id="libFavSec"><h3 id="libFavHead">Favoriten</h3><div class="lib-list" id="libFav"></div></section>
     <div class="lib-lists">
       <section class="lib-list"><h3 id="libRecHead">Meine Stücke</h3><div class="lib-list" id="libRec"></div></section>
       <section class="lib-list"><h3 id="libExHead">Übungsstücke</h3><div class="lib-list" id="libEx"></div></section>
@@ -995,8 +1018,17 @@ document.addEventListener('mousemove',function(e){
 });
 
 /* Ansicht und Notengrösse */
-var prefs={view:'both',zoom:100,seq:{},bpm:80,meter:4,grid:2,model:'claude-sonnet-5-5',oct:true,ref:null,lbl:100,seqBtn:false,theme:'system'};
-try{var sp=JSON.parse(localStorage.getItem('tastenweg-prefs')||'{}');if(sp.view)prefs.view=sp.view;if(sp.zoom)prefs.zoom=Math.min(200,Math.max(25,Math.round(sp.zoom/25)*25));if(sp.seq)prefs.seq=sp.seq;if(sp.bpm)prefs.bpm=sp.bpm;if(sp.meter)prefs.meter=sp.meter;if(sp.grid)prefs.grid=sp.grid;if(sp.model)prefs.model=sp.model;if(sp.oct===false)prefs.oct=false;if(typeof sp.ref==='number')prefs.ref=sp.ref;if(sp.lbl)prefs.lbl=sp.lbl;if(sp.seqBtn)prefs.seqBtn=true;if(sp.theme)prefs.theme=sp.theme;}catch(e){}
+var prefs={view:'both',zoom:100,seq:{},bpm:80,meter:4,grid:2,model:'claude-sonnet-5-5',oct:true,ref:null,lbl:100,seqBtn:false,theme:'system',fav:[]};
+try{var sp=JSON.parse(localStorage.getItem('tastenweg-prefs')||'{}');if(sp.view)prefs.view=sp.view;if(sp.zoom)prefs.zoom=Math.min(200,Math.max(25,Math.round(sp.zoom/25)*25));if(sp.seq)prefs.seq=sp.seq;if(sp.bpm)prefs.bpm=sp.bpm;if(sp.meter)prefs.meter=sp.meter;if(sp.grid)prefs.grid=sp.grid;if(sp.model)prefs.model=sp.model;if(sp.oct===false)prefs.oct=false;if(typeof sp.ref==='number')prefs.ref=sp.ref;if(sp.lbl)prefs.lbl=sp.lbl;if(sp.seqBtn)prefs.seqBtn=true;if(sp.theme)prefs.theme=sp.theme;if(Array.isArray(sp.fav))prefs.fav=sp.fav;}catch(e){}
+function isFav(k){return prefs.fav.indexOf(k)>=0;}
+function toggleFav(k){if(isFav(k))prefs.fav=prefs.fav.filter(function(x){return x!==k;});else prefs.fav=[k].concat(prefs.fav);savePrefs();}
+function dropFav(k){if(isFav(k)){prefs.fav=prefs.fav.filter(function(x){return x!==k;});savePrefs();}}
+function starBtn(box,k,label,after){
+  var on=isFav(k),b=document.createElement('button');b.type='button';b.className='star';b.textContent=on?'★':'☆';
+  b.setAttribute('aria-pressed',on?'true':'false');b.setAttribute('aria-label',(on?'Aus Favoriten entfernen: ':'Zu Favoriten hinzufügen: ')+label);b.title=on?'Aus Favoriten entfernen':'Zu Favoriten';
+  b.addEventListener('click',function(e){e.stopPropagation();toggleFav(k);after();});
+  box.classList.add('has-star');box.appendChild(b);
+}
 function savePrefs(){try{localStorage.setItem('tastenweg-prefs',JSON.stringify(prefs));}catch(e){}}
 var viewBtns=[$('viewBoth'),$('viewNotes'),$('viewKeys')];
 function applyPrefs(){
@@ -1204,15 +1236,16 @@ function runMenu(id){
     if(e)openPiece(e);
   }
 }
-function libItem(e){
-  var box=document.createElement('div');box.className='item'+(e.id===selId?' sel':'');box.id='item-'+e.id;
+function libItem(e,inFav){
+  var box=document.createElement('div');box.className='item'+(e.id===selId&&!inFav?' sel':'');if(!inFav)box.id='item-'+e.id;
   var b=document.createElement('button');b.type='button';b.className='open';
   var t=document.createElement('b');t.textContent=e.title;
   var s=document.createElement('small');s.textContent=e.sub+' · '+e.lead.slice(0,5).map(shortName).join(' ');
   if(e.kind==='rec'){var bd=document.createElement('span');bd.className='badge'+(e.ai?' ai':'');bd.textContent=e.ai?'Von Claude':'Aufnahme';s.insertBefore(bd,s.firstChild);}
   b.appendChild(t);b.appendChild(s);b.addEventListener('click',function(){openPiece(e);});
   box.appendChild(b);
-  if(e.kind!=='rec')return box;
+  starBtn(box,e.id,e.title,renderLib);
+  if(e.kind!=='rec'||inFav)return box;
   var acts=document.createElement('div');acts.className='item-acts';
   function btn(text,fn,cls){var x=document.createElement('button');x.type='button';x.textContent=text;if(cls)x.className=cls;x.addEventListener('click',fn);acts.appendChild(x);}
   if(renaming===e.rec.id){
@@ -1243,6 +1276,10 @@ function renderLib(){
     el.textContent='';list.forEach(function(e){el.appendChild(libItem(e));});
     if(!list.length){var p=document.createElement('p');p.className='lib-empty';p.textContent=empty;el.appendChild(p);}
   }
+  var favs=prefs.fav.map(function(k){return h.filter(function(e){return e.id===k;})[0];}).filter(Boolean);
+  $('libFavHead').textContent='Favoriten ('+favs.length+')';
+  var fb=$('libFav');fb.textContent='';favs.forEach(function(e){fb.appendChild(libItem(e,true));});
+  if(!favs.length){var fp=document.createElement('p');fp.className='lib-empty';fp.textContent=query.length?'Kein Treffer.':'Tippe bei einem Stück auf ☆, um es hier abzulegen.';fb.appendChild(fp);}
   fill($('libEx'),ex,'Kein Treffer.');
   fill($('libRec'),rs,query.length?'Kein Treffer.':'Noch keine eigenen Stücke. Nimm etwas auf oder speichere einen Vorschlag von Claude.');
   var cmds=$('libCmds');cmds.textContent='';
@@ -1288,11 +1325,11 @@ function putChat(doc){
   try{db.transaction('chats','readwrite').objectStore('chats').put(JSON.parse(JSON.stringify(doc)));}catch(e){}
 }
 function removeChat(key){
-  delete chats[key];
+  delete chats[key];dropFav('c:'+key);
   if(db){try{db.transaction('chats','readwrite').objectStore('chats').delete(key);}catch(e){}}
 }
 function removeRecording(x){
-  recordings=recordings.filter(function(o){return o.id!==x.id;});
+  recordings=recordings.filter(function(o){return o.id!==x.id;});dropFav('r'+x.id);
   if(db){try{db.transaction('recordings','readwrite').objectStore('recordings').delete(x.id);}catch(e){}}
   if(isRec()&&lesson.rec.id===x.id){load(LESSONS[0]);selId=pieceId();}
   renderLib();
@@ -1586,7 +1623,7 @@ function restoreBackup(text){
   var good=d.recordings.filter(validRecording),before=recordings.length;
   good.forEach(putRecording);
   if(d.prefs){
-    ['view','zoom','bpm','meter','grid','model','oct','ref','lbl','theme'].forEach(function(k){if(d.prefs[k]!==undefined)prefs[k]=d.prefs[k];});
+    ['view','zoom','bpm','meter','grid','model','oct','ref','lbl','theme','fav'].forEach(function(k){if(d.prefs[k]!==undefined)prefs[k]=d.prefs[k];});
     if(d.prefs.seq)prefs.seq=d.prefs.seq;
     savePrefs();applyPrefs();
   }
@@ -1625,7 +1662,7 @@ $('optModel').addEventListener('change',function(e){prefs.model=e.target.value;s
 
 var ANSWER_TOOL={name:'antworten',description:'Gibt die Antwort an die Klavier-App zurück. Musik gehört immer in proposals, nie in reply.',
   input_schema:{type:'object',required:['reply','proposals'],properties:{
-    reply:{type:'string',description:'Kurze Antwort auf Deutsch, höchstens drei Sätze.'},
+    reply:{type:'string',description:'Antwort auf Deutsch. Zu Musikvorschlägen kurz, höchstens drei Sätze. Zu Fragen über Spielweise, Interpretation oder ein Notenbild so ausführlich wie nötig, in kurzen Absätzen.'},
     proposals:{type:'array',maxItems:3,items:{type:'object',required:['title','idea','kind','notes'],properties:{
       title:{type:'string',description:'Kurzer Name, höchstens vier Wörter.'},
       idea:{type:'string',description:'Ein Satz zur Idee.'},
@@ -1643,6 +1680,8 @@ var SYSTEM_PROMPT='Antworte immer und ausschliesslich, indem du das Werkzeug ant
  'Töne ab dem mittleren C (60) spielt die rechte Hand, tiefere die linke. Soll eine Hand trainiert werden, liegt der Schwerpunkt in ihrem Tonbereich.\n'+
  'Eine Fortsetzung beginnt bei start 0 auf dem ersten Schlag des nächsten Takts. Alle Werte sind Vielfache von 0,25.\n'+
  'Bei urheberrechtlich geschützten Stücken gibst du keine Melodie und keine Noten des Stücks wieder. Baue stattdessen eigene Übungen zu Technik, Rhythmus und Akkordfolgen. Bei gemeinfreien Stücken sagst du dazu, dass die Noten aus dem Gedächtnis stammen und Fehler enthalten können.\n'+
+ 'Hängt er ein Bild an, ist es meist ein Notenblatt. Lies Tonart, Taktart, Tempoangabe, Noten, Fingersätze, Dynamik, Artikulation, Phrasierungsbögen und Pedalzeichen und beantworte seine Frage zur Spiel- oder Interpretationsweise konkret, mit Taktangaben. Erkläre Fachbegriffe kurz, er ist Anfänger. Ist etwas unleserlich oder abgeschnitten, sag es und bitte um ein schärferes Bild.\n'+
+ 'Zeigt das Bild ein urheberrechtlich geschütztes Werk, erklärst du Spielweise und Interpretation der gezeigten Stelle, überträgst die Noten aber nicht in proposals. Eigene Übungen zu schwierigen Stellen, etwa für Technik oder Rhythmus, darfst du als proposals liefern.\n'+
  'Stellt er eine Frage ohne Musikwunsch, antworte nur in reply und lass proposals leer.';
 function askClaude(messages,tool,timeout){
   if(!apiKey)return Promise.reject(new Error('Trage zuerst deinen API-Schlüssel in den Einstellungen ein.'));
@@ -1721,12 +1760,13 @@ function chatHead(){
   $('chatTitle').textContent=chatDoc.free||chatDoc.title?docTitle(chatDoc):'Claude fragen';
   $('chatPiece').textContent=chatDoc.free?'Freies Projekt'+(isRec()&&lesson.rec.chatKey===chatDoc.key?' · Geöffnet: '+now.title:''):'Ausgangsstück: '+chatDoc.base.title+(now.title!==chatDoc.base.title?' · Geöffnet: '+now.title:'');
 }
-function closeChat(){stopDemo();chatOpen=false;chatEl.hidden=true;paintNotes();var back=chatReturn;chatReturn=null;if(back==='home')openHome();else if(back==='projects')openProjects();else if(back==='lib')openLib();}
+function closeChat(){clearImg();stopDemo();chatOpen=false;chatEl.hidden=true;paintNotes();var back=chatReturn;chatReturn=null;if(back==='home')openHome();else if(back==='projects')openProjects();else if(back==='lib')openLib();}
 function renderChat(){
   var box=$('chatLog');box.textContent='';
   chatDoc.log.forEach(function(m){
     var el=document.createElement('div');el.className='turn '+m.who;
     var p=document.createElement('p');p.textContent=m.text;el.appendChild(p);
+    if(m.img){var ib=document.createElement('button');ib.type='button';ib.className='turn-img';ib.setAttribute('aria-label','Bild gross anzeigen');var im=document.createElement('img');im.src=m.img.thumb;im.alt='Angehängtes Bild';ib.appendChild(im);ib.addEventListener('click',function(){openLightbox('data:image/jpeg;base64,'+m.img.data);});el.appendChild(ib);}
     (m.proposals||[]).forEach(function(x){el.appendChild(proposalCard(x));});
     box.appendChild(el);
   });
@@ -1764,7 +1804,7 @@ function proposalCard(x){
 function chatContext(q){
   var past=chatDoc.log.slice(-10).map(function(m){
     if(m.who==='err')return '';
-    if(m.who==='me')return 'Frage: '+m.text;
+    if(m.who==='me')return 'Frage: '+m.text+(m.img?' [Bild angehängt]':'');
     return 'Antwort: '+m.text+(m.proposals&&m.proposals.length?' Vorschläge: '+m.proposals.map(function(p){return p.title+' ('+p.kind+') '+JSON.stringify(p.notes.map(function(o){return [o.pitch,o.start,o.length];}));}).join('; '):'');
   }).filter(Boolean).join('\n');
   var now=pieceAsRec(),text='';
@@ -1779,13 +1819,20 @@ function chatContext(q){
 }
 function ask(q){
   q=(q||'').trim();
+  var img=pendingImg;
+  if(!q&&img)q='Erkläre mir, wie ich das auf diesem Bild spiele.';
   if(!q||chatBusy)return;
   if(!apiKey){$('chatNoKey').hidden=false;return;}
   var content=chatContext(q),doc=chatDoc;
   if(doc.free&&!doc.log.length){doc.title=q.length>48?q.slice(0,47)+'…':q;chatHead();}
   doc.updated=Date.now();
-  doc.log.push({who:'me',text:q});chatBusy=true;$('chatInput').value='';chats[doc.key]=doc;putChat(doc);renderChat();
-  askClaude([{role:'user',content:content}],ANSWER_TOOL).then(function(data){
+  var entry={who:'me',text:q};if(img)entry.img=img;
+  doc.log.push(entry);chatBusy=true;$('chatInput').value='';clearImg();chats[doc.key]=doc;putChat(doc);renderChat();
+  var pics=doc.log.slice(-10).filter(function(m){return m.img&&m.img.data;}).slice(-2);
+  var parts=pics.map(function(m){return {type:'image',source:{type:'base64',media_type:'image/jpeg',data:m.img.data}};});
+  if(pics.length)content+='\n\n'+(pics.length>1?'Die angehängten Bilder stammen aus diesem Gespräch, das letzte ist das neueste.':'Das angehängte Bild gehört zu diesem Gespräch.');
+  parts.push({type:'text',text:content});
+  askClaude([{role:'user',content:parts}],ANSWER_TOOL).then(function(data){
     var parts=data.content||[],use=parts.filter(function(c){return c.type==='tool_use';})[0],a=use&&use.input;
     if(!a){
       var text=parts.filter(function(c){return c.type==='text';}).map(function(c){return c.text;}).join('\n').trim();
@@ -1823,6 +1870,36 @@ $('btnChatNew').addEventListener('click',function(e){
   renderChat();
 });
 $('btnChatKey').addEventListener('click',function(){chatReturn=false;closeChat();openSettings();$('optKey').focus();});
+var pendingImg=null;
+function readImage(file){
+  return new Promise(function(res,rej){
+    var url=URL.createObjectURL(file),img=new Image();
+    img.onload=function(){
+      function draw(max,q){
+        var k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
+        c.width=Math.max(1,Math.round(img.naturalWidth*k));c.height=Math.max(1,Math.round(img.naturalHeight*k));
+        var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+        return c.toDataURL('image/jpeg',q);
+      }
+      var full=draw(1568,0.85),thumb=draw(360,0.7);URL.revokeObjectURL(url);
+      res({data:full.slice(full.indexOf(',')+1),thumb:thumb});
+    };
+    img.onerror=function(){URL.revokeObjectURL(url);rej(new Error('Dieses Bild lässt sich nicht öffnen. Versuche es mit einem JPG oder PNG.'));};
+    img.src=url;
+  });
+}
+function clearImg(){pendingImg=null;$('imgPrev').hidden=true;$('imgPrevImg').removeAttribute('src');$('chatImg').value='';}
+$('chatImg').addEventListener('change',function(e){
+  var f=e.target.files[0];$('imgErr').hidden=true;
+  if(!f)return;
+  readImage(f).then(function(r){pendingImg=r;$('imgPrevImg').src=r.thumb;$('imgPrev').hidden=false;$('chatInput').focus();},
+    function(err){clearImg();$('imgErr').textContent=err.message;$('imgErr').hidden=false;});
+});
+$('imgDel').addEventListener('click',clearImg);
+function openLightbox(src){$('lightboxImg').src=src;$('lightbox').hidden=false;$('lightboxClose').focus();}
+function closeLightbox(){$('lightbox').hidden=true;$('lightboxImg').removeAttribute('src');}
+$('lightbox').addEventListener('click',closeLightbox);
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('lightbox').hidden){e.stopImmediatePropagation();closeLightbox();}},true);
 $('chatForm').addEventListener('submit',function(e){e.preventDefault();ask($('chatInput').value);});
 [].forEach.call(document.querySelectorAll('.quick'),function(b){b.addEventListener('click',function(){ask(b.textContent);});});
 function redraw(){buildScore();buildKeys();paintNotes();paintNext();}
@@ -1961,6 +2038,11 @@ function pianoArt(){
    '<circle cx="318" cy="88" r="4" fill="'+(on?'var(--good)':'var(--muted)')+'"/>'+
    '<rect x="20" y="216" width="320" height="6" rx="3" fill="var(--line)"/></svg>';
 }
+function resolvePiece(k){
+  if(k[0]==='l'){var L=LESSONS.filter(function(x){return 'l'+x.id===k;})[0];return L&&{key:k,title:L.title,sub:'Übungsstück · '+L.hand,badge:'Übungsstück',ai:false,open:function(){closeHome();load(L);}};}
+  var r=recordings.filter(function(x){return 'r'+x.id===k;})[0];
+  return r&&{key:k,title:r.title,sub:(r.source==='claude'?'Von Claude':'Eigene Aufnahme')+' · '+r.bpm+' BPM',badge:r.source==='claude'?'Von Claude':'Aufnahme',ai:r.source==='claude',open:function(){closeHome();openRec(r);}};
+}
 function renderHome(){
   var on=statusEl.classList.contains('on');
   var art=$('homeArt');
@@ -1968,15 +2050,22 @@ function renderHome(){
   if(stage.available())stage.start();
   else{var old=art.querySelector('svg');if(old)old.remove();art.insertAdjacentHTML('afterbegin',pianoArt());}
   $('homeStatus').textContent=statusEl.textContent;
-  $('homeLast').textContent=lesson.title;$('homeLastSub').textContent=pieceSub();
+  var row=$('homeLastRow');row.textContent='';
+  var curKey=isRec()?'r'+lesson.rec.id:'l'+lesson.id,keysList=[curKey].concat(opened.filter(function(k){return k!==curKey;}));
+  keysList.map(resolvePiece).filter(Boolean).slice(0,3).forEach(function(x,i){
+    var b=document.createElement('button');b.type='button';b.className='cont';b.id='last-'+x.key;
+    var sm=document.createElement('small');sm.textContent=i===0?'Weiterüben':'Zuletzt gespielt';
+    var t=document.createElement('b');t.textContent=x.title;
+    var sb=document.createElement('span');sb.className='lib-empty';sb.textContent=x.sub;
+    b.appendChild(sm);b.appendChild(t);b.appendChild(sb);
+    b.addEventListener('click',function(){if(x.key===curKey)showPractice();else x.open();});
+    row.appendChild(b);
+  });
   var box=$('homeProjects'),list=allDocs().slice(0,3);box.textContent='';
   if(!list.length){var p=document.createElement('p');p.className='lib-empty';p.textContent='Noch keine Projekte.';box.appendChild(p);}
   list.forEach(function(d){box.appendChild(projItem(d,'home',false));});
   var ob=$('homeOpened');ob.textContent='';
-  var shownList=opened.map(function(k){
-    if(k[0]==='l'){var L=LESSONS.filter(function(x){return 'l'+x.id===k;})[0];return L&&{title:L.title,badge:'Übungsstück',ai:false,open:function(){closeHome();load(L);}};}
-    var r=recordings.filter(function(x){return 'r'+x.id===k;})[0];return r&&{title:r.title,badge:r.source==='claude'?'Von Claude':'Aufnahme',ai:r.source==='claude',open:function(){closeHome();openRec(r);}};
-  }).filter(Boolean).slice(0,3);
+  var shownList=prefs.fav.map(resolvePiece).filter(Boolean).slice(0,4);
   shownList.forEach(function(x){
     var it=document.createElement('div');it.className='item';
     var b=document.createElement('button');b.type='button';b.className='open';
@@ -1984,7 +2073,7 @@ function renderHome(){
     var bd=document.createElement('span');bd.className='badge'+(x.ai?' ai':'');bd.textContent=x.badge;sm.appendChild(bd);
     b.appendChild(t);b.appendChild(sm);b.addEventListener('click',x.open);it.appendChild(b);ob.appendChild(it);
   });
-  if(!shownList.length){var oq=document.createElement('p');oq.className='lib-empty';oq.textContent='Noch nichts geöffnet.';ob.appendChild(oq);}
+  if(!shownList.length){var oq=document.createElement('p');oq.className='lib-empty';oq.textContent='Noch keine Favoriten. Tippe in der Bibliothek bei einem Stück auf ☆.';ob.appendChild(oq);}
   var rb=$('homeRecent');rb.textContent='';
   recordings.slice(0,3).forEach(function(r){
     var it=document.createElement('div');it.className='item';
@@ -2013,7 +2102,6 @@ function startProject(q,from){
   $('homeInput').value='';
 }
 $('btnHome').addEventListener('click',openHome);
-$('btnHomeLast').addEventListener('click',showPractice);
 $('btnAllProj').addEventListener('click',openProjects);
 $('btnAllLib').addEventListener('click',openLib);
 $('btnAllOwn').addEventListener('click',openLib);
@@ -2061,6 +2149,7 @@ function projItem(d,from,withActs,rerender){
   var when=d.updated||d.created;
   s.textContent=(d.free?'Freies Projekt':'Zum Stück: '+d.base.title)+(when?' · '+new Date(when).toLocaleDateString('de-CH'):'')+' · '+qs+(qs===1?' Frage':' Fragen')+' · '+props+(props===1?' Vorschlag':' Vorschläge');
   b.appendChild(t);b.appendChild(s);b.addEventListener('click',function(){openChat(d,from);});it.appendChild(b);
+  if(rerender)starBtn(it,'c:'+d.key,docTitle(d),rerender);
   if(!withActs)return it;
   var acts=document.createElement('div');acts.className='item-acts';
   function btn(text,fn,cls){var x=document.createElement('button');x.type='button';x.textContent=text;if(cls)x.className=cls;x.addEventListener('click',fn);acts.appendChild(x);}
@@ -2077,6 +2166,10 @@ function projItem(d,from,withActs,rerender){
 }
 function renderProjects(){
   var box=$('projList'),list=allDocs();box.textContent='';
+  var favs=prefs.fav.filter(function(k){return k.slice(0,2)==='c:';}).map(function(k){return chats[k.slice(2)];}).filter(function(d){return d&&d.log&&d.log.length;});
+  $('projFavHead').textContent='Favoriten ('+favs.length+')';
+  var fb=$('projFav');fb.textContent='';favs.forEach(function(d){fb.appendChild(projItem(d,'projects',false,renderProjects));});
+  if(!favs.length){var fp=document.createElement('p');fp.className='lib-empty';fp.textContent='Tippe bei einem Projekt auf ☆, um es hier abzulegen.';fb.appendChild(fp);}
   $('projHead').textContent='Alle Projekte ('+list.length+')';
   if(!list.length){var p=document.createElement('p');p.className='lib-empty';p.textContent='Noch keine Projekte. Beschreibe oben, was du machen möchtest.';box.appendChild(p);}
   list.forEach(function(d){box.appendChild(projItem(d,'projects',true,renderProjects));});
