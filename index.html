@@ -69,6 +69,13 @@ html.fs .grip[hidden]{display:none}
 .piece-bar{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;min-width:0}
 .piece-bar b{font:700 1.15rem/1.2 var(--display);overflow-wrap:anywhere}
 .piece-bar small{color:var(--muted);font-size:.8125rem}
+.pb-del{color:var(--bad);border-color:var(--bad)}
+.rec-ask{position:fixed;z-index:36;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:520px;margin:0 auto;display:grid;gap:10px;padding:14px;background:var(--sheet);border:1px solid var(--brass);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.rec-ask-q{margin:0;display:grid;gap:2px}
+.rec-ask-q b{font:700 1.15rem var(--display)}
+.rec-ask-q span{color:var(--muted);font-size:.875rem}
+.rec-ask-acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rec-ask-acts button{padding:0 6px;font-weight:700}
 .grp{display:flex;flex-wrap:wrap;gap:8px}
 .tools{column-gap:24px}
 .panel.view{display:block;top:var(--navh,64px);z-index:25;padding-top:16px}
@@ -387,6 +394,14 @@ html.fs .stats dd{font-size:1.125rem}
     <button id="nbClose2" type="button" aria-label="Schliessen" title="Schliessen">✕</button>
   </div>
   <p class="nb-info" id="nbInfo"></p>
+</div>
+<div class="rec-ask" id="recAsk" role="dialog" aria-labelledby="recAskTitle" hidden>
+  <p class="rec-ask-q"><b id="recAskTitle">Aufnahme fertig</b><span id="recAskSub"></span></p>
+  <div class="rec-ask-acts">
+    <button id="btnRecPlay" type="button">Vorspielen</button>
+    <button class="primary" id="btnRecKeep" type="button">Speichern</button>
+    <button class="pb-del" id="btnRecDiscard" type="button">Verwerfen</button>
+  </div>
 </div>
 <button class="rec-badge" id="recBadge" type="button" aria-label="Aufnahme stoppen" hidden>REC</button>
 <button class="grip top" id="gripTop" type="button" aria-label="Navigation einblenden"><svg viewBox="0 0 24 12" width="22" height="11" aria-hidden="true"><path d="M3 3l9 6 9-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
@@ -751,7 +766,7 @@ function noteOpened(l){
 function load(l){
   noteOpened(l);
   if(recState)stopRecord();
-  stopDemo();if(lesson!==l){undoStack=[];}nbHide();lesson=l;playX=0;buildScore();buildKeys();reset();paintPieceBar();
+  stopDemo();if(lesson!==l){undoStack=[];}if(freshRec&&!(l.kind==='rec'&&l.rec.id===freshRec))freshRec=null;nbHide();lesson=l;playX=0;buildScore();buildKeys();reset();paintPieceBar();
 }
 function reset(){
   stopDemo();recent=[];pos=0;done=false;got=[];navigated=false;wrong=(isRec()?recSteps:lesson.notes).map(function(){return 0;});times=[];
@@ -921,6 +936,7 @@ function stopDemo(){
   if(soloBtn){soloBtn.textContent='Anhören';soloBtn=null;}
   Object.keys(keys).forEach(function(k){keys[k].classList.remove('down');});
   $('btnDemo').textContent='Play';
+  var rp=$('btnRecPlay');if(rp)rp.textContent='Vorspielen';
 }
 function stepCount(){return isRec()?recSteps.length:lesson.notes.length;}
 function stepTimes(){
@@ -1387,7 +1403,7 @@ function clickAt(when,strong){
 function startClick(){
   var d=recData,beat=60000/d.bpm;
   getCtx();
-  clickNext=-d.meter;
+  clickNext=1;
   clickTimer=setInterval(function(){
     var now=performance.now();
     while(d.t0+clickNext*beat<now+100){
@@ -1415,21 +1431,26 @@ function startRecord(){
   if(libOpen||homeOpen||projOpen)showPractice();
   stopDemo();recent=[];
   var beat=60000/prefs.bpm;
-  recData={bpm:prefs.bpm,meter:prefs.meter,t0:performance.now()+beat*prefs.meter+120,notes:[],pedal:[],open:{}};
-  recState='count';
+  recData={bpm:prefs.bpm,meter:prefs.meter,t0:0,notes:[],pedal:[],open:{}};
+  recState='wait';
   sayEl.setAttribute('aria-live','off');
   recUi();
-  say('rec','Bereit','Das Einzählen beginnt.');
-  startClick();
+  say('rec','Bereit','Die Aufnahme beginnt mit deinem ersten Ton. Danach läuft das Metronom mit '+prefs.bpm+' BPM.');
 }
 function captureOn(n,v){
-  var d=recData,now=performance.now(),t=now-d.t0;
-  if(t<-30000/d.bpm)return;
+  var d=recData,now=performance.now();
+  if(recState==='wait'){
+    d.t0=now;recState='on';
+    d.pedal.forEach(function(p){p.t=0;});
+    startClick();
+    say('rec','Aufnahme läuft · Takt 1','Schlag 1 von '+d.meter);
+  }
+  var t=now-d.t0;
   var o={n:n,v:v,t:Math.round(t),d:0,at:now};
   d.notes.push(o);d.open[n]=o;
 }
 function captureOff(n){var o=recData.open[n];if(o){o.d=Math.round(performance.now()-o.at);delete recData.open[n];}}
-function capturePedal(v){var d=recData,now=performance.now(),t=now-d.t0;if(t>=-30000/d.bpm)d.pedal.push({t:Math.round(t),v:v,at:now});}
+function capturePedal(v){var d=recData,now=performance.now();if(recState==='wait'){d.pedal=d.pedal.filter(function(p){return false;});if(v>=64)d.pedal.push({t:0,v:v,at:now});return;}d.pedal.push({t:Math.round(now-d.t0),v:v,at:now});}
 function stopRecord(cut){
   var d=recData,end=cut?cut-5:performance.now();
   clearInterval(clickTimer);recState=null;recData=null;
@@ -1443,8 +1464,9 @@ function stopRecord(cut){
     notes:notes.map(function(o){return {n:o.n,v:o.v,t:o.t,d:Math.max(30,o.d)};}),
     pedal:d.pedal.filter(function(p){return p.at<end;}).map(function(p){return {t:p.t,v:p.v};})};
   var kept=putRecording(r);
+  freshRec=r.id;
   openRec(r);
-  say(kept?'right':'wrong',kept?r.title+' gespeichert':r.title+' ist nicht dauerhaft gespeichert',kept?notes.length+' Töne. Spiel die erste Note zum Üben oder tippe auf Play.':'Dieser Browser erlaubt hier keinen Speicher. Die Aufnahme bleibt nur, bis du die Seite schliesst.');
+  say(kept?'right':'wrong',kept?r.title+' aufgenommen':r.title+' ist nicht dauerhaft gespeichert',kept?notes.length+' Töne.':'Dieser Browser erlaubt hier keinen Speicher. Die Aufnahme bleibt nur, bis du die Seite schliesst.');
 }
 
 /* ---------- Aufnahme abspielen ---------- */
@@ -1675,14 +1697,14 @@ function nbInfo(){
   $('nbInfo').textContent=noteName(it.n)+' · '+(it.staff==='r'?'Violinschlüssel':'Bassschlüssel')+' · Takt '+bar+', Schlag '+beat;
   $('nbUndo').disabled=!undoStack.length;
 }
-function showBar(mode){
+function nbShow(mode){
   var bar=$('noteBar');
   $('nbMain').hidden=mode!=='edit';$('nbStaffRow').hidden=true;$('nbCopyRow').hidden=mode!=='copy';
   if(mode==='copy')$('nbInfo').textContent='Übungsstücke bleiben unverändert. Bearbeite eine Kopie unter «Meine Stücke».';
   else nbInfo();
   bar.hidden=false;markSel();placeBar();
 }
-function selectNote(i){lsel=-1;sel=i;showBar('edit');}
+function selectNote(i){lsel=-1;sel=i;nbShow('edit');}
 function previewNote(n){
   if(outConnected()){sendOut([0x90,n,80]);setTimeout(function(){sendOut([0x80,n,0]);},350);}
   else{var stop=tone(n,80);setTimeout(stop,420);}
@@ -1734,7 +1756,7 @@ scoreEl.addEventListener('click',function(e){
   });
   if(!best){nbHide();return;}
   if(rec)selectNote(+best.getAttribute('data-i'));
-  else{sel=-1;lsel=+best.closest('.n').getAttribute('data-i');showBar('copy');}
+  else{sel=-1;lsel=+best.closest('.n').getAttribute('data-i');nbShow('copy');}
 });
 $('nbUp').addEventListener('click',function(){movePitch(1);});
 $('nbDown').addEventListener('click',function(){movePitch(-1);});
@@ -2313,7 +2335,28 @@ function pieceSub(){
   if(!isRec())return 'Übungsstück · '+lesson.hand;
   var r=lesson.rec;return (r.source==='claude'?'Von Claude':'Eigene Aufnahme')+' · '+r.bpm+' BPM';
 }
-function paintPieceBar(){$('pieceTitle').textContent=lesson.title;$('pieceSub').textContent=pieceSub();}
+var freshRec=null;
+function paintPieceBar(){
+  $('pieceTitle').textContent=lesson.title;$('pieceSub').textContent=pieceSub();
+  var ask=freshRec&&isRec()&&lesson.rec.id===freshRec;$('recAsk').hidden=!ask;
+  if(ask){$('recAskTitle').textContent=lesson.title+' ist fertig';$('recAskSub').textContent=lesson.rec.notes.length+' Töne · '+lesson.rec.bpm+' BPM · Was möchtest du tun?';$('btnRecPlay').textContent='Vorspielen';}
+}
+$('btnRecPlay').addEventListener('click',function(){
+  if(!isRec())return;
+  if(demoTimers.length){stopDemo();paintNotes();paintNext();return;}
+  reset();demo();$('btnRecPlay').textContent='Anhalten';
+});
+$('btnRecDiscard').addEventListener('click',function(){
+  if(!isRec()||recState)return;
+  var title=lesson.title;freshRec=null;
+  removeRecording(lesson.rec);
+  say('',title+' verworfen','Du übst jetzt wieder '+lesson.title+'.');
+});
+$('btnRecKeep').addEventListener('click',function(){
+  if(!isRec())return;
+  freshRec=null;paintPieceBar();
+  say('right',lesson.title+' gespeichert','Du findest sie in der Bibliothek unter «Meine Stücke».');
+});
 
 /* ---------- Projekte ---------- */
 var projOpen=false,projEl=$('projects'),projDel=null,projRen=null;
