@@ -65,7 +65,7 @@ html.fs .grip{display:grid}
 html.fs .grip[hidden]{display:none}
 .icon-btn{width:44px;padding:0;display:inline-grid;place-items:center}
 .icon-btn[aria-pressed="true"]{border-color:var(--brass);color:var(--brass)}
-@media (max-width:420px){.img-btn span{display:none}.tabs{gap:4px}.tabs button{padding:0 2px;font-size:.8125rem}.navrow{gap:6px}.full-btn span{display:none}}
+@media (max-width:420px){.tabs{gap:4px}.tabs button{padding:0 2px;font-size:.8125rem}.navrow{gap:6px}.full-btn span{display:none}}
 .piece-bar{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;min-width:0}
 .piece-bar b{font:700 1.15rem/1.2 var(--display);overflow-wrap:anywhere}
 .piece-bar small{color:var(--muted);font-size:.8125rem}
@@ -97,6 +97,15 @@ button.primary{background:var(--brass);color:var(--on-brass);border-color:var(--
 .rest{font-family:var(--music);font-size:32px}
 .acc{font:400 15px var(--music)}
 .ph{stroke:var(--brass);stroke-width:2}
+.score .hd{cursor:pointer}
+.score .selmark{fill:var(--brass);opacity:.4}
+.note-bar{position:fixed;z-index:24;display:grid;gap:6px;padding:6px;background:var(--sheet);border:1px solid var(--brass);border-radius:10px;box-shadow:0 6px 22px rgba(0,0,0,.28);max-width:calc(100vw - 16px)}
+.nb-row{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.nb-row button{min-width:40px;min-height:40px;padding:0 8px;font-size:1rem;line-height:1}
+.nb-row button svg{display:block;margin:auto}
+.nb-row .nb-txt{font-size:.875rem;padding:0 10px}
+.nb-clef{font-family:var(--music);font-size:1.15rem;letter-spacing:-.1em}
+.nb-info{margin:0;padding:0 4px;font-size:.8125rem;color:var(--muted)}
 .panel{position:fixed;inset:0;z-index:30;overflow-y:auto;background:var(--paper);
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
   padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
@@ -216,6 +225,11 @@ button.recording{background:var(--bad);border-color:var(--bad);color:var(--sheet
 .turn.ai>p{color:var(--ink);white-space:pre-line}
 .img-btn{gap:6px;flex:none;font-weight:700;position:relative}
 .img-btn svg{display:block}
+#chatForm{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}
+#chatForm textarea{grid-column:1/-1;grid-row:1;min-height:calc(4.35em + 18px)}
+#chatForm .img-btn{width:48px;padding:0;justify-content:center}
+#chatForm .img-btn{grid-column:1;grid-row:2}
+#chatForm #btnAsk{grid-column:3;grid-row:2;padding:0 24px}
 .img-prev{display:flex;align-items:center;gap:10px}
 .img-prev img{max-height:96px;max-width:60%;border-radius:6px;border:1px solid var(--line);background:#fff}
 .img-prev button{min-height:36px}
@@ -352,6 +366,28 @@ html.fs .stats dd{font-size:1.125rem}
   </div>
 </div>
 
+<div class="note-bar" id="noteBar" role="toolbar" aria-label="Note bearbeiten" hidden>
+  <div class="nb-row" id="nbMain">
+    <button id="nbUp" type="button" aria-label="Einen Halbton höher" title="Höher">▲</button>
+    <button id="nbDown" type="button" aria-label="Einen Halbton tiefer" title="Tiefer">▼</button>
+    <button id="nbLeft" type="button" aria-label="Früher" title="Früher">◀</button>
+    <button id="nbRight" type="button" aria-label="Später" title="Später">▶</button>
+    <button id="nbStaff" type="button" aria-label="In das andere Notensystem" title="Anderes System"><span class="nb-clef">𝄞𝄢</span></button>
+    <button id="nbDel" type="button" aria-label="Note löschen" title="Löschen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>
+    <button id="nbUndo" type="button" aria-label="Rückgängig" title="Rückgängig">↶</button>
+    <button id="nbClose" type="button" aria-label="Bearbeiten beenden" title="Fertig">✕</button>
+  </div>
+  <div class="nb-row" id="nbStaffRow" hidden>
+    <button class="nb-txt" id="nbStOne" type="button">Diese Note</button>
+    <button class="nb-txt" id="nbStChord" type="button">Ganzer Akkord</button>
+    <button class="nb-txt" id="nbStRest" type="button">Ab hier alle</button>
+  </div>
+  <div class="nb-row" id="nbCopyRow" hidden>
+    <button class="nb-txt" id="nbCopy" type="button">Als Kopie bearbeiten</button>
+    <button id="nbClose2" type="button" aria-label="Schliessen" title="Schliessen">✕</button>
+  </div>
+  <p class="nb-info" id="nbInfo"></p>
+</div>
 <button class="rec-badge" id="recBadge" type="button" aria-label="Aufnahme stoppen" hidden>REC</button>
 <button class="grip top" id="gripTop" type="button" aria-label="Navigation einblenden"><svg viewBox="0 0 24 12" width="22" height="11" aria-hidden="true"><path d="M3 3l9 6 9-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
 <button class="grip bottom" id="gripBottom" type="button" aria-label="Steuerung einblenden"><svg viewBox="0 0 24 12" width="22" height="11" aria-hidden="true"><path d="M3 9l9-6 9 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
@@ -470,8 +506,8 @@ html.fs .stats dd{font-size:1.125rem}
     <div class="img-prev" id="imgPrev" hidden><img id="imgPrevImg" alt="Angehängtes Bild"><span class="lib-empty" id="imgPrevTxt">Bild wird mitgeschickt</span><button id="imgDel" type="button">Entfernen</button></div>
     <p class="msg err" id="imgErr" role="status" hidden></p>
     <form class="chat-form" id="chatForm">
-      <label class="file-btn img-btn" for="chatImg" title="Bild anhängen"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 7h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Bild</span><input id="chatImg" type="file" accept="image/*" aria-label="Bild anhängen"></label>
-      <textarea id="chatInput" rows="2" aria-label="Deine Frage an Claude" placeholder="Deine Frage an Claude, zum Beispiel zu einem Notenblatt"></textarea>
+      <label class="file-btn img-btn" for="chatImg" title="Bild anhängen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/></svg><input id="chatImg" type="file" accept="image/*" aria-label="Bild anhängen"></label>
+      <textarea id="chatInput" rows="3" aria-label="Deine Frage an Claude" placeholder="Deine Frage an Claude, zum Beispiel zu einem Notenblatt"></textarea>
       <button class="primary" id="btnAsk" type="submit">Senden</button>
     </form>
   </div>
@@ -666,6 +702,7 @@ function paintNext(){
   if(isRec()){if(recSteps[pos])recSteps[pos].midis.forEach(function(n){if(got.indexOf(n)<0&&keys[n])keys[n].classList.add('next');});return;}
   if(lesson.notes[pos]){var k=keys[lesson.notes[pos].midi];if(k)k.classList.add('next');}
 }
+function stepHands(st){if(!st.rh)return handsOf(st.midis);return st.rh.length&&st.lh.length?'Beide Hände':st.rh.length?'Rechte Hand':'Linke Hand';}
 function handsOf(ms){var r=ms.some(function(n){return n>=60;}),l=ms.some(function(n){return n<60;});return r&&l?'Beide Hände':r?'Rechte Hand':'Linke Hand';}
 function chordName(ms){return ms.slice().reverse().map(shortName).join(' + ');}
 var WHITE=['C','D','E','F','G','A','B'];
@@ -689,7 +726,7 @@ function startHint(){
     return positionText(right?'r':'l',right?d-(o.finger-1):d-(5-o.finger),[d]);
   }
   function part(key,test){
-    var list=recSteps.map(function(st){return st.midis.filter(test).map(diaOf);}).filter(function(x){return x.length;});
+    var list=recSteps.map(function(st){return (st[key+'h']||st.midis.filter(test)).slice().sort(function(a,b){return a-b;}).map(diaOf);}).filter(function(x){return x.length;});
     if(!list.length||!list[0])return '';
     var rangeOk=Math.max.apply(null,list[0])-Math.min.apply(null,list[0])<=4,first=rangeOk?list[0]:[list[0][0]];
     return positionText(key,handWindow(list),first);
@@ -697,7 +734,7 @@ function startHint(){
   return [part('r',function(n){return n>=60;}),part('l',function(n){return n<60;})].filter(Boolean).join(' ');
 }
 function promptNext(){
-  if(isRec()){var st=recSteps[pos];if(st)say('','Nächste '+(st.midis.length>1?'Töne: ':'Note: ')+chordName(st.midis),handsOf(st.midis));return;}
+  if(isRec()){var st=recSteps[pos];if(st)say('','Nächste '+(st.midis.length>1?'Töne: ':'Note: ')+chordName(st.midis),stepHands(st));return;}
   var no=lesson.notes[pos];
   say('', 'Nächste Note: '+shortName(no.midi), 'Finger '+no.finger+' · '+lesson.hand);
 }
@@ -714,7 +751,7 @@ function noteOpened(l){
 function load(l){
   noteOpened(l);
   if(recState)stopRecord();
-  stopDemo();lesson=l;playX=0;buildScore();buildKeys();reset();paintPieceBar();
+  stopDemo();if(lesson!==l){undoStack=[];}nbHide();lesson=l;playX=0;buildScore();buildKeys();reset();paintPieceBar();
 }
 function reset(){
   stopDemo();recent=[];pos=0;done=false;got=[];navigated=false;wrong=(isRec()?recSteps:lesson.notes).map(function(){return 0;});times=[];
@@ -734,7 +771,7 @@ function pressChord(n){
     }
   }else{
     wrong[pos]++;
-    say('wrong','Das war '+shortName(n)+'. Gesucht: '+chordName(st.midis)+'.',handsOf(st.midis));
+    say('wrong','Das war '+shortName(n)+'. Gesucht: '+chordName(st.midis)+'.',stepHands(st));
   }
   paintNotes();paintNext();
 }
@@ -1462,7 +1499,7 @@ function splitLen(q,len,barLen){
 }
 function staffTokens(items,bars,barLen,g){
   var map={},qs;
-  items.forEach(function(o){var c=map[o.q]||(map[o.q]={q:o.q,midis:[],len:0});if(c.midis.indexOf(o.n)<0)c.midis.push(o.n);c.len=Math.max(c.len,o.len);});
+  items.forEach(function(o){var c=map[o.q]||(map[o.q]={q:o.q,midis:[],len:0,src:{}});if(c.midis.indexOf(o.n)<0)c.midis.push(o.n);c.src[o.n]=o.i;c.len=Math.max(c.len,o.len);});
   qs=Object.keys(map).map(Number).sort(function(a,b){return a-b;});
   var out=[],cur=0;
   function rest(from,to){splitLen(from,to-from,barLen).forEach(function(p){out.push({q:p.q,len:p.len,midis:null,tie:false});});}
@@ -1471,28 +1508,55 @@ function staffTokens(items,bars,barLen,g){
     if(next!==undefined){if(end>next||next-end<=g)end=next;}
     if(q>cur)rest(cur,q);
     var parts=splitLen(q,end-q,barLen);
-    parts.forEach(function(p,k){out.push({q:p.q,len:p.len,midis:c.midis.slice().sort(function(a,b){return a-b;}),tie:k<parts.length-1});});
+    parts.forEach(function(p,k){out.push({q:p.q,q0:q,src:c.src,len:p.len,midis:c.midis.slice().sort(function(a,b){return a-b;}),tie:k<parts.length-1});});
     cur=end;
   });
   if(cur<bars*barLen)rest(cur,bars*barLen);
   return out;
 }
+function assignHands(items){
+  var byQ={},rc=67,lc=50,both=false;
+  items.forEach(function(o){(byQ[o.q]=byQ[o.q]||[]).push(o);});
+  Object.keys(byQ).map(Number).sort(function(a,b){return a-b;}).forEach(function(q){
+    var ch=byQ[q].slice().sort(function(a,b){return a.n-b.n;});
+    var free=ch.filter(function(o){return o.h!=='r'&&o.h!=='l';}),fixR=ch.filter(function(o){return o.h==='r';}),fixL=ch.filter(function(o){return o.h==='l';});
+    function span(list){if(!list.length)return 0;var ns=list.map(function(o){return o.n;});return Math.max.apply(null,ns)-Math.min.apply(null,ns);}
+    var best=-1,bestCost=Infinity;
+    for(var k=0;k<=free.length;k++){
+      var L=free.slice(0,k),Rr=free.slice(k),c=0;
+      L.forEach(function(o){c+=Math.abs(o.n-lc)+(o.n>67?(o.n-67)*2:0)+(o.n>=60?0.5:0);});
+      Rr.forEach(function(o){c+=Math.abs(o.n-rc)+(o.n<53?(53-o.n)*2:0)+(o.n<60?0.5:0);});
+      if(span(L.concat(fixL))>14)c+=60;
+      if(span(Rr.concat(fixR))>14)c+=60;
+      if(both&&ch.length>1&&!(L.length+fixL.length&&Rr.length+fixR.length))c+=4;
+      if(c<bestCost){bestCost=c;best=k;}
+    }
+    free.forEach(function(o,i){o.staff=i<best?'l':'r';});
+    fixR.forEach(function(o){o.staff='r';});fixL.forEach(function(o){o.staff='l';});
+    function mean(list){return list.reduce(function(a,o){return a+o.n;},0)/list.length;}
+    var rs=ch.filter(function(o){return o.staff==='r';}),ls=ch.filter(function(o){return o.staff==='l';});
+    if(rs.length)rc=rc*0.5+mean(rs)*0.5;
+    if(ls.length)lc=lc*0.5+mean(ls)*0.5;
+    both=rs.length>0&&ls.length>0;
+  });
+}
 function transcribe(r,grid){
   var g=grid||2,per=r.meter||4,barLen=per*4,u=60000/r.bpm/4,step=u*g;
   var shift=median(r.notes.map(function(o){var x=o.t/step;return (x-Math.round(x))*step;}));
-  var items=r.notes.map(function(o){
-    return {n:o.n,q:Math.max(0,Math.round((o.t-shift)/step))*g,len:Math.max(g,Math.round(o.d/step)*g)};
+  var items=r.notes.map(function(o,i){
+    return {i:i,h:o.h,n:o.n,q:Math.max(0,Math.round((o.t-shift)/step))*g,len:Math.max(g,Math.round(o.d/step)*g)};
   });
+  assignHands(items);
   var maxQ=items.reduce(function(m,o){return Math.max(m,o.q+o.len);},1),bars=Math.ceil(maxQ/barLen);
-  var ri=items.filter(function(o){return o.n>=60;}),le=items.filter(function(o){return o.n<60;});
+  var ri=items.filter(function(o){return o.staff==='r';}),le=items.filter(function(o){return o.staff==='l';});
   return {items:items,u:u,shift:shift,per:per,barLen:barLen,bars:bars,treble:staffTokens(ri,bars,barLen,g),bass:staffTokens(le,bars,barLen,g)};
 }
 function linkSteps(T){
   var map={};
-  [T.treble,T.bass].forEach(function(list){
+  [T.treble,T.bass].forEach(function(list,li){
     var prev=null;
     list.forEach(function(t){
-      if(t.midis&&!(prev&&prev.tie)){var e=map[t.q]||(map[t.q]={q:t.q,midis:[]});t.midis.forEach(function(n){if(e.midis.indexOf(n)<0)e.midis.push(n);});}
+      if(t.midis&&!(prev&&prev.tie)){var e=map[t.q]||(map[t.q]={q:t.q,midis:[],rh:[],lh:[]});t.midis.forEach(function(n){if(e.midis.indexOf(n)<0)e.midis.push(n);(li?e.lh:e.rh).push(n);});}
       prev=t.midis?t:null;
     });
   });
@@ -1538,7 +1602,7 @@ function buildGrand(){
       var prevDx=0,accCol=0;
       t.midis.forEach(function(n,i){
         var y=ys[i],dx=(i>0&&ds[i]-ds[i-1]===1&&prevDx===0)?(up?12:-12):0,cx=X+dx;prevDx=dx;
-        g+='<ellipse cx="'+cx+'" cy="'+y+'" rx="6.2" ry="4.4" transform="rotate(-20 '+cx+' '+y+')" fill="'+(hollow?'none':'currentColor')+'" stroke="currentColor" stroke-width="'+(hollow?2:1)+'"/>';
+        g+='<ellipse class="hd" data-i="'+t.src[n]+'" cx="'+cx+'" cy="'+y+'" rx="6.2" ry="4.4" transform="rotate(-20 '+cx+' '+y+')" fill="'+(hollow?'none':'currentColor')+'" stroke="currentColor" stroke-width="'+(hollow?2:1)+'"/>';
         var al=SPELL[n%12][1],key=ds[i],cont=prev&&prev.tie&&prev.midis.indexOf(n)>=0;
         if(!cont&&(alters[key]||0)!==al){
           alters[key]=al;
@@ -1570,7 +1634,7 @@ function buildGrand(){
   scoreEl.innerHTML='<svg viewBox="0 '+y0+' '+w+' '+H+'" style="aspect-ratio:'+w+'/'+H+';width:auto;max-width:none;--l:'+L+';--k:'+(H/120).toFixed(3)+'" role="img" aria-label="Noten der Aufnahme '+esc(lesson.title)+'">'+h+'</svg>';
   noteEls=[];noteXs=[];
   stepEls=recSteps.map(function(st,i){return [].slice.call(scoreEl.querySelectorAll('.n[data-s="'+i+'"]'));});
-  grand={u:T.u,shift:T.shift,x:x};
+  grand={u:T.u,shift:T.shift,x:x,T:T};
 }
 function restMark(t,X,bottom,barLen){
   var mid=bottom-20;
@@ -1580,6 +1644,123 @@ function restMark(t,X,bottom,barLen){
   var glyph=(t.len>=4)?'𝄽':(t.len>=2)?'𝄾':'𝄿';
   return '<text class="rest" x="'+X+'" y="'+mid+'" text-anchor="middle">'+glyph+'</text>'+(t.len===6||t.len===3?'<circle cx="'+(X+11)+'" cy="'+(mid-3)+'" r="1.8" fill="var(--ink)"/>':'');
 }
+
+/* ---------- Noten bearbeiten ---------- */
+var sel=-1,lsel=-1,undoStack=[];
+function nbHide(){sel=-1;lsel=-1;var b=$('noteBar');if(b)b.hidden=true;markSel();}
+function markSel(){
+  [].forEach.call(scoreEl.querySelectorAll('.selmark'),function(e){e.remove();});
+  var hs=sel>=0?scoreEl.querySelectorAll('.hd[data-i="'+sel+'"]'):lsel>=0?scoreEl.querySelectorAll('.n[data-i="'+lsel+'"] ellipse'):[];
+  [].forEach.call(hs,function(h){
+    var c=document.createElementNS('http://www.w3.org/2000/svg','circle'),g=h.closest('.n');
+    c.setAttribute('class','selmark');c.setAttribute('cx',h.getAttribute('cx'));c.setAttribute('cy',h.getAttribute('cy'));c.setAttribute('r','11');
+    g.parentNode.insertBefore(c,g);
+  });
+}
+function selTarget(){return sel>=0?scoreEl.querySelector('.hd[data-i="'+sel+'"]'):lsel>=0?scoreEl.querySelector('.n[data-i="'+lsel+'"] ellipse'):null;}
+function placeBar(){
+  var bar=$('noteBar');if(bar.hidden)return;
+  var h=selTarget();if(!h){nbHide();return;}
+  var r=h.getBoundingClientRect(),bw=bar.offsetWidth,bh=bar.offsetHeight,W=document.documentElement.clientWidth;
+  var sr=scoreEl.getBoundingClientRect(),left=Math.max(8,Math.min(W-bw-8,r.left+r.width/2-bw/2)),top=sr.bottom+6;
+  if(top+bh>window.innerHeight-8)top=sr.top-bh-6;
+  if(top<8)top=r.bottom+14;
+  bar.style.left=left+'px';bar.style.top=Math.max(8,Math.min(window.innerHeight-bh-8,top))+'px';
+}
+function nbItem(i){return grand&&grand.T?grand.T.items[i]:null;}
+function nbInfo(){
+  var it=nbItem(sel);if(!it){$('nbInfo').textContent='';return;}
+  var T=grand.T,bar=Math.floor(it.q/T.barLen)+1,qb=(it.q%T.barLen)/4,beat=Math.floor(qb)+1,fr={0.25:'¼',0.5:'½',0.75:'¾'}[qb-Math.floor(qb)]||'';
+  beat=beat+fr;
+  $('nbInfo').textContent=noteName(it.n)+' · '+(it.staff==='r'?'Violinschlüssel':'Bassschlüssel')+' · Takt '+bar+', Schlag '+beat;
+  $('nbUndo').disabled=!undoStack.length;
+}
+function showBar(mode){
+  var bar=$('noteBar');
+  $('nbMain').hidden=mode!=='edit';$('nbStaffRow').hidden=true;$('nbCopyRow').hidden=mode!=='copy';
+  if(mode==='copy')$('nbInfo').textContent='Übungsstücke bleiben unverändert. Bearbeite eine Kopie unter «Meine Stücke».';
+  else nbInfo();
+  bar.hidden=false;markSel();placeBar();
+}
+function selectNote(i){lsel=-1;sel=i;showBar('edit');}
+function previewNote(n){
+  if(outConnected()){sendOut([0x90,n,80]);setTimeout(function(){sendOut([0x80,n,0]);},350);}
+  else{var stop=tone(n,80);setTimeout(stop,420);}
+}
+function afterEdit(){
+  var r=lesson.rec,sl=scoreEl.scrollLeft;
+  putRecording(r);stopDemo();buildScore();buildKeys();reset();scoreEl.scrollLeft=sl;
+  if(sel>=r.notes.length)sel=-1;
+  if(sel<0&&lsel<0){$('noteBar').hidden=true;markSel();return;}
+  nbInfo();markSel();placeBar();
+}
+function editNotes(fn){
+  if(!isRec()||sel<0)return;
+  var r=lesson.rec,before=JSON.stringify(r.notes);
+  if(fn(r)===false)return;
+  undoStack.push(before);if(undoStack.length>50)undoStack.shift();
+  afterEdit();
+}
+function moveTime(dir){
+  editNotes(function(r){
+    var o=r.notes[sel],step=60000/r.bpm/4*prefs.grid,nt=o.t+dir*step;
+    if(Math.round((nt-grand.T.shift)/step)<0)return false;
+    o.t=Math.round(nt);
+  });
+}
+function movePitch(dir){
+  editNotes(function(r){var o=r.notes[sel],n=o.n+dir;if(n<21||n>108)return false;o.n=n;previewNote(n);});
+}
+function moveStaff(scope){
+  editNotes(function(r){
+    var it=nbItem(sel),T=grand.T,to=it.staff==='r'?'l':'r';
+    T.items.forEach(function(x){
+      var hit=x.i===sel||(scope==='chord'&&x.q===it.q&&x.staff===it.staff)||
+        (scope==='rest'&&x.q>=it.q&&x.staff===it.staff&&(to==='l'?x.n<=it.n:x.n>=it.n));
+      if(hit)r.notes[x.i].h=to;
+    });
+  });
+}
+function deleteNote(){
+  if(lesson.rec.notes.length<=1){$('nbInfo').textContent='Das ist die letzte Note. Lösche stattdessen das ganze Stück in der Bibliothek.';return;}
+  editNotes(function(r){r.notes.splice(sel,1);sel=Math.min(sel,r.notes.length-1);});
+}
+scoreEl.addEventListener('click',function(e){
+  if(recState||demoTimers.length)return;
+  var rec=isRec(),best=null,bd=30;
+  [].forEach.call(scoreEl.querySelectorAll(rec?'.hd':'.n ellipse'),function(el){
+    var r=el.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=Math.sqrt(dx*dx+dy*dy);
+    if(d<bd){bd=d;best=el;}
+  });
+  if(!best){nbHide();return;}
+  if(rec)selectNote(+best.getAttribute('data-i'));
+  else{sel=-1;lsel=+best.closest('.n').getAttribute('data-i');showBar('copy');}
+});
+$('nbUp').addEventListener('click',function(){movePitch(1);});
+$('nbDown').addEventListener('click',function(){movePitch(-1);});
+$('nbLeft').addEventListener('click',function(){moveTime(-1);});
+$('nbRight').addEventListener('click',function(){moveTime(1);});
+$('nbStaff').addEventListener('click',function(){var row=$('nbStaffRow');row.hidden=!row.hidden;placeBar();});
+$('nbStOne').addEventListener('click',function(){moveStaff('one');});
+$('nbStChord').addEventListener('click',function(){moveStaff('chord');});
+$('nbStRest').addEventListener('click',function(){moveStaff('rest');});
+$('nbDel').addEventListener('click',deleteNote);
+$('nbUndo').addEventListener('click',function(){
+  if(!undoStack.length||!isRec())return;
+  lesson.rec.notes=JSON.parse(undoStack.pop());
+  if(sel>=lesson.rec.notes.length)sel=lesson.rec.notes.length-1;
+  afterEdit();
+});
+$('nbClose').addEventListener('click',nbHide);
+$('nbClose2').addEventListener('click',nbHide);
+$('nbCopy').addEventListener('click',function(){
+  var i=lsel,c=plainCopy(lessonAsRec(lesson),lesson.title+' (bearbeitet)');
+  putRecording(c);nbHide();openRec(c);selectNote(i);
+});
+scoreEl.addEventListener('scroll',placeBar,{passive:true});
+document.addEventListener('click',function(e){if($('noteBar').hidden)return;if(e.target.closest&&(e.target.closest('#noteBar')||e.target.closest('#score')||e.target.closest('#kb')))return;nbHide();});
+window.addEventListener('resize',placeBar);
+document.addEventListener('fullscreenchange',function(){setTimeout(placeBar,50);});
 
 /* ---------- MIDI-Datei ---------- */
 function toMidi(r){
@@ -2118,6 +2299,7 @@ $('homeForm').addEventListener('submit',function(e){e.preventDefault();startProj
 new MutationObserver(function(){$('btnBle').hidden=statusEl.classList.contains('on');if(homeOpen)renderHome();}).observe(statusEl,{childList:true,attributes:true});
 /* ---------- Navigation ---------- */
 function updateTabs(){
+  if(homeOpen||libOpen||projOpen)nbHide();
   if(window.gripsReady)gripsUi();
   var cur=homeOpen?'home':libOpen?'lib':projOpen?'projects':'practice';
   [].forEach.call(document.querySelectorAll('.tabs [data-tab]'),function(b){if(b.dataset.tab===cur)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
